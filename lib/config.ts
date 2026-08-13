@@ -1,0 +1,10 @@
+export const OTA_URL = 'https://api.tenclass.net/xiaozhi/ota/';
+export const ACTIVATE_URL = 'https://api.tenclass.net/xiaozhi/ota/activate';
+export const WS_ORIGIN = 'https://xiaozhi.me';
+export const USER_AGENT = 'XiaoZhi-ReactNative/1.0';
+export const AUDIO_SAMPLE_RATE = 24000;
+export const CHANNELS = 1;
+export const FRAME_DURATION_MS = 20;
+export const FRAME_SIZE = 480; // samples
+export const BYTES_PER_FRAME = 960; // 480 * 2
+export const AUDIO_HEADER = true; // thêm seq header khi gửi
