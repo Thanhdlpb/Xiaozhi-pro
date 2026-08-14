@@ -1,92 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Share, Alert } from 'react-native';
-import { getLogs, logToFile } from '@/lib/logger';
-import { useRouter } from 'expo-router';
+import { View, Text, TouchableOpacity, ScrollView, SafeAreaView, Alert } from 'react-native';
+import { Link } from 'expo-router';
+import { getLogs, clearLogs } from '@/lib/logger';
+import * as Clipboard from 'expo-clipboard';
 
-export default function DebugScreen() {
+export default function Debug() {
   const [logs, setLogs] = useState('');
-  const router = useRouter();
-
-  const loadLogs = async () => {
-    const content = await getLogs();
-    setLogs(content || 'Chưa có log');
-  };
-
-  useEffect(() => {
-    loadLogs();
-  }, []);
-
-  const handleShare = async () => {
-    try {
-      await Share.share({
-        message: logs,
-        title: 'App Logs',
-      });
-    } catch (e) {
-      Alert.alert('Lỗi', 'Không thể chia sẻ log');
-    }
-  };
-
-  const handleClear = async () => {
-    await logToFile('===== Log cleared =====');
-    setLogs('Đã xóa log');
-  };
-
+  useEffect(() => { loadLogs(); }, []);
+  const loadLogs = async () => setLogs(await getLogs());
+  const copyLog = async () => { await Clipboard.setStringAsync(logs); Alert.alert('Copied'); };
+  const clearLog = async () => { await clearLogs(); setLogs('Cleared'); };
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Text style={styles.backText}>← Quay lại</Text>
-        </TouchableOpacity>
-        <Text style={styles.title}>📋 Debug Logs</Text>
+    <SafeAreaView style={{flex:1, backgroundColor:'#0a0b12'}}>
+      <View style={{flexDirection:'row', alignItems:'center', padding:16, borderBottomWidth:1, borderBottomColor:'rgba(255,255,255,0.06)'}}>
+        <Link href="/splash" asChild><TouchableOpacity><Text style={{color:'#6366f1', fontSize:16, marginRight:16}}>← Back</Text></TouchableOpacity></Link>
+        <Text style={{color:'#fff', fontSize:18, fontWeight:'600'}}>📋 Debug Logs</Text>
       </View>
-      <View style={styles.actions}>
-        <TouchableOpacity onPress={loadLogs} style={styles.actionBtn}>
-          <Text style={styles.actionText}>🔄 Refresh</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={handleShare} style={styles.actionBtn}>
-          <Text style={styles.actionText}>📤 Share</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={handleClear} style={[styles.actionBtn, styles.clearBtn]}>
-          <Text style={styles.actionText}>🗑️ Clear</Text>
-        </TouchableOpacity>
+      <View style={{flexDirection:'row', padding:8, gap:8, justifyContent:'center'}}>
+        <TouchableOpacity onPress={loadLogs} style={{padding:8, backgroundColor:'rgba(255,255,255,0.04)', borderRadius:8, borderWidth:1, borderColor:'rgba(255,255,255,0.06)'}}><Text style={{color:'#94a3b8'}}>Refresh</Text></TouchableOpacity>
+        <TouchableOpacity onPress={copyLog} style={{padding:8, backgroundColor:'rgba(255,255,255,0.04)', borderRadius:8, borderWidth:1, borderColor:'rgba(255,255,255,0.06)'}}><Text style={{color:'#94a3b8'}}>Copy</Text></TouchableOpacity>
+        <TouchableOpacity onPress={clearLog} style={{padding:8, backgroundColor:'rgba(255,255,255,0.04)', borderRadius:8, borderWidth:1, borderColor:'rgba(255,255,255,0.06)'}}><Text style={{color:'#94a3b8'}}>Clear</Text></TouchableOpacity>
       </View>
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.logText}>{logs}</Text>
-      </ScrollView>
-    </View>
+      <ScrollView style={{flex:1, padding:16}}><Text style={{color:'#cbd5e1', fontSize:12, fontFamily:'monospace'}}>{logs}</Text></ScrollView>
+    </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0a0b12' },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
-  },
-  backBtn: { marginRight: 16 },
-  backText: { color: '#6366f1', fontSize: 16 },
-  title: { color: '#f1f5f9', fontSize: 18, fontWeight: '600' },
-  actions: {
-    flexDirection: 'row',
-    padding: 8,
-    gap: 8,
-    justifyContent: 'space-around',
-  },
-  actionBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  clearBtn: { borderColor: 'rgba(244,63,94,0.3)' },
-  actionText: { color: '#94a3b8', fontSize: 14 },
-  scrollView: { flex: 1 },
-  scrollContent: { padding: 16, paddingBottom: 40 },
-  logText: { color: '#cbd5e1', fontSize: 12, fontFamily: 'monospace', lineHeight: 16 },
-});

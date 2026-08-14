@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 export default function ChatScreen() {
   const { status, emotion, messages, isMicOn, sendText } = useXiaoZhi();
+  const router = useRouter();
   const [inputText, setInputText] = useState('');
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -46,6 +47,9 @@ export default function ChatScreen() {
       </ScrollView>
 
       <View style={styles.bottomBar}>
+        <TouchableOpacity style={styles.debugBtn} onPress={() => router.push("/debug")}>
+          <Ionicons name="bug" size={24} color="#94a3b8" />
+        </TouchableOpacity>
         <TextInput
           style={styles.input}
           placeholder="Nhập tin nhắn..."
@@ -149,6 +153,13 @@ const styles = StyleSheet.create({
   micBtnActive: {
     backgroundColor: '#f43f5e',
     borderColor: '#f43f5e',
+  },
+  debugBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
   },
   sendBtn: {
     width: 44,
